@@ -1,4 +1,4 @@
-from src.visualization_project.interactions.selection import intersect_selections
+from src_dash.visualization_project.interactions.selection import intersect_selections
 
 
 def test_no_active_filters():

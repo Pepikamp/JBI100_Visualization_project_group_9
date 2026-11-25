@@ -1,8 +1,8 @@
 from dash import Dash, dcc, html
 
-from src.visualization_project.data.load_data import load_power_plants
-from src.visualization_project.visualizations.map_view import create_map
-from src.visualization_project.visualizations.scatterplot import create_scatterplot
+from src_dash.visualization_project.data.load_data import load_power_plants
+from src_dash.visualization_project.visualizations.map_view import create_map
+from src_dash.visualization_project.visualizations.scatterplot import create_scatterplot
 
 
 def create_app():
