@@ -1,0 +1,641 @@
+/* ==========================================
+   GLOBAL RESET
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    font-family: Arial, sans-serif;
+    background: #f3f6fa;
+}
+
+#react-entry-point,
+#_dash-app-content {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* ==========================================
+   MAIN APPLICATION
+========================================== */
+
+.app-container {
+    position: relative;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   FLOATING HEADER
+========================================== */
+
+.app-header {
+    position: absolute;
+
+    top: 20px;
+    left: 24px;
+    right: 24px;
+
+    z-index: 1000;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    background: transparent;
+    border: none;
+
+    pointer-events: none;
+}
+
+/* Dashboard-specific header positioning */
+
+.app-header.dashboard-header {
+    top: 20px;
+    left: auto;
+    right: 24px;
+
+    width: auto;
+
+    align-items: center;
+}
+
+
+/* ==========================================
+   MAIN VIEW TITLE
+========================================== */
+
+.header-title {
+    pointer-events: none;
+}
+
+.header-title h2 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: 22px;
+    font-weight: 700;
+
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.header-title span {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #cbd5e1;
+
+    font-size: 13px;
+
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+
+/* ==========================================
+   FLOATING NAVIGATION BUTTONS
+========================================== */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+    margin-left: auto;
+
+    pointer-events: auto;
+
+    z-index: 1100;
+}
+
+.header-actions button {
+    flex-shrink: 0;
+}
+
+/* Shared button styling */
+
+.clear-selection-button,
+.details-button,
+.info-button {
+    position: relative;
+
+    height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #1e293b;
+    color: #ffffff;
+
+    border: 1px solid #475569;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* Clear selection */
+
+.clear-selection-button {
+    padding: 0 18px;
+
+    background: #334155;
+}
+
+.clear-selection-button:hover {
+    background: #475569;
+}
+
+/* Details / Back to Map */
+
+.details-button {
+    padding: 0 22px;
+}
+
+.details-button:hover {
+    background: #334155;
+}
+
+/* Information button */
+
+.info-button {
+    width: 42px;
+    min-width: 42px;
+
+    padding: 0;
+
+    font-size: 19px;
+}
+
+.info-button:hover {
+    background: #334155;
+}
+
+
+/* ==========================================
+   VISUALIZATION CONTAINER
+========================================== */
+
+.visualization-container {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   FULLSCREEN MAP
+========================================== */
+
+.fullscreen-map {
+    width: 100%;
+    height: 100%;
+}
+
+.fullscreen-graph {
+    width: 100%;
+    height: 100%;
+}
+
+.fullscreen-graph .js-plotly-plot,
+.fullscreen-graph .plot-container {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* ==========================================
+   FULLSCREEN DASHBOARD GRID
+========================================== */
+
+.dashboard-grid {
+    position: absolute;
+    inset: 0;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    grid-template-rows:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    gap: 12px;
+    padding: 12px;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   DASHBOARD PANELS
+========================================== */
+
+.dashboard-panel {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+
+    background: #ffffff;
+
+    border: 1px solid #dfe5ee;
+    border-radius: 8px;
+}
+
+
+/* ==========================================
+   STANDARD PANEL HEADERS
+========================================== */
+
+.dashboard-panel > h3 {
+    flex: 0 0 auto;
+
+    margin: 0;
+    padding: 14px 18px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    color: #334155;
+
+    background: #ffffff;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+
+/* ==========================================
+   MAP PANEL
+========================================== */
+
+.dashboard-panel.map-panel {
+    background: #101010;
+    border: none;
+}
+
+/* White title floating directly over the map */
+
+.dashboard-panel.map-panel > h3.map-panel-title {
+    position: absolute;
+
+    top: 18px;
+    left: 20px;
+
+    z-index: 20;
+
+    margin: 0;
+    padding: 0;
+
+    width: auto;
+    height: auto;
+
+    color: #ffffff;
+    background: transparent;
+
+    border: none;
+    box-shadow: none;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+
+    pointer-events: none;
+}
+
+/* Map fills its entire dashboard panel */
+
+.map-panel > .dashboard-graph {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+}
+
+
+/* ==========================================
+   DASHBOARD GRAPHS
+========================================== */
+
+.dashboard-graph {
+    flex: 1 1 0;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+}
+
+.dashboard-graph .js-plotly-plot,
+.dashboard-graph .plot-container {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* ==========================================
+   PLOTLY TOOLBARS
+========================================== */
+
+/* Dashboard map toolbar */
+
+.map-panel .modebar-container {
+    top: 4px !important;
+    right: 4px !important;
+}
+
+/* Scatterplot toolbar */
+
+.dashboard-panel:not(.map-panel) .modebar-container {
+    top: 60px !important;
+    right: 8px !important;
+}
+
+/* Fullscreen map toolbar */
+
+.fullscreen-map .modebar-container {
+    top: 4px !important;
+    right: 4px !important;
+}
+
+
+/* ==========================================
+   PLACEHOLDERS
+========================================== */
+
+.placeholder {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #94a3b8;
+
+    font-size: 14px;
+
+    background: #ffffff;
+}
+
+
+/* ==========================================
+   INFORMATION OVERLAY
+========================================== */
+
+.info-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 2000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.45);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+
+/* ==========================================
+   INFORMATION PANEL
+========================================== */
+
+.info-panel {
+    width: min(560px, 95vw);
+    max-height: 85vh;
+
+    overflow-y: auto;
+
+    padding: 28px 32px;
+
+    background: rgba(255, 255, 255, 0.92);
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 16px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+    color: #1e293b;
+}
+
+
+/* ==========================================
+   INFORMATION HEADER
+========================================== */
+
+.info-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    margin-bottom: 16px;
+}
+
+.info-header h2 {
+    margin: 0;
+
+    font-size: 22px;
+    font-weight: 700;
+
+    color: #1e293b;
+}
+
+
+/* ==========================================
+   CLOSE BUTTON
+========================================== */
+
+.close-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #e2e8f0;
+    color: #334155;
+
+    font-size: 22px;
+
+    cursor: pointer;
+}
+
+.close-info:hover {
+    background: #cbd5e1;
+}
+
+
+/* ==========================================
+   INFORMATION CONTENT
+========================================== */
+
+.info-intro {
+    margin-bottom: 24px;
+
+    color: #475569;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.info-panel h3 {
+    margin-top: 22px;
+    margin-bottom: 10px;
+
+    font-size: 16px;
+
+    color: #1e293b;
+}
+
+.info-panel p,
+.info-panel li {
+    font-size: 13px;
+    line-height: 1.7;
+
+    color: #475569;
+}
+
+.info-panel ul {
+    padding-left: 20px;
+}
+
+
+/* ==========================================
+   PLOTLY TOOLBAR APPEARANCE
+========================================== */
+
+.modebar {
+    background: rgba(30, 41, 59, 0.75) !important;
+
+    border-radius: 6px;
+    padding: 4px !important;
+}
+
+.modebar-btn {
+    opacity: 0.8;
+}
+
+.modebar-btn:hover {
+    opacity: 1;
+}
+
+.modebar-btn path {
+    fill: #ffffff !important;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 900px) {
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+
+        grid-template-rows:
+            repeat(4, minmax(300px, 1fr));
+
+        overflow-y: auto;
+    }
+
+    .app-header {
+        top: 15px;
+        left: 15px;
+        right: 15px;
+    }
+
+    .app-header.dashboard-header {
+        top: 15px;
+        left: auto;
+        right: 15px;
+    }
+
+    .header-title h2 {
+        font-size: 18px;
+    }
+
+    .details-button,
+    .clear-selection-button {
+        padding: 0 12px;
+    }
+
+    .header-actions {
+        gap: 6px;
+    }
+
+    .info-button {
+        width: 38px;
+        min-width: 38px;
+    }
+
+    .header-actions button {
+        height: 38px;
+        font-size: 12px;
+    }
+
+    .dashboard-panel.map-panel > h3.map-panel-title {
+        top: 15px;
+        left: 15px;
+        font-size: 16px;
+    }
+}
