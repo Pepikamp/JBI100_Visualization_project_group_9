@@ -6,7 +6,7 @@ from src_dash.visualization_project.visualizations.scatterplot import create_sca
 
 
 def create_app():
-    app = Dash(__name__, title="Group 14 – Power Plant Explorer")
+    app = Dash(__name__, title="Group 05 - Power Plant Explorer")
     try:
         data = load_power_plants()
         status = f"Loaded {len(data):,} power plant records."
@@ -19,7 +19,7 @@ def create_app():
 
     app.layout = html.Main([
         html.H1("Global Power Plant Explorer"),
-        html.P("Group 14 – JBI100 Visualization"),
+        html.P("Group 05 – JBI100 Visualization"),
         html.P(status),
         html.Div([
             dcc.Graph(id="power-plant-map", figure=map_figure),
