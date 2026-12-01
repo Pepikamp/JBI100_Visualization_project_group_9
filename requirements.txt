@@ -1,1 +1,6 @@
-dash>=2.14,<4\nplotly>=5.18,<7\npandas>=2.0,<4\nnumpy>=1.24,<3\npytest>=7.4,<9\njupyter>=1.0,<2\n
+dash>=2.14,<4
+plotly>=5.18,<7
+pandas>=2.0,<4
+numpy>=1.24,<3
+pytest>=7.4,<9
+jupyter>=1.0,<2
