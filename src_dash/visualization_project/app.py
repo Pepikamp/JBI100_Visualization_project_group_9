@@ -6,18 +6,12 @@ from pathlib import Path
 from dash import Dash, dcc, html, Input, Output, State, ctx, Patch
 from dash.exceptions import PreventUpdate
 
-from src_dash.visualization_project.data.load_data import load_power_plants
-from src_dash.visualization_project.visualizations.map_view import (
-    create_map,
-    get_visible_plants,
-    get_viewport_bounds,
-)
-from src_dash.visualization_project.visualizations.scatterplot import (
-    create_scatterplot,
-)
-from src_dash.visualization_project.visualizations.fuel_pie import (
-    create_fuel_pie,
-)
+from src_dash.visualization_project.data.load_data import (load_power_plants)
+from src_dash.visualization_project.visualizations.map_view import (create_map, get_visible_plants, get_viewport_bounds)
+from src_dash.visualization_project.visualizations.scatterplot import (create_scatterplot)
+from src_dash.visualization_project.visualizations.fuel_pie import (create_fuel_pie)
+from src_dash.visualization_project.visualizations.fuel_bar import (create_fuel_bar)
+from src_dash.visualization_project.visualizations.capacity_boxplot import (create_capacity_boxplot)
 
 
 def create_app():
@@ -63,7 +57,10 @@ def create_app():
     dashboard_figure = create_map(data, zoom=0.4)
 
     scatter_figure = create_scatterplot(data)
-    fuel_pie_figure = create_fuel_pie(data)
+    #fuel_pie_figure = create_fuel_pie(data)
+    fuel_bar_figure = create_fuel_bar(data)
+
+    capacity_boxplot_figure = create_capacity_boxplot(data)
 
     fullscreen_figure.update_layout(uirevision="fullscreen-map")
     dashboard_figure.update_layout(uirevision="dashboard-map")
@@ -79,9 +76,11 @@ def create_app():
         "scrollZoom": True,
     }
 
-    pie_config = {
+    fuel_chart_config = {
         "displayModeBar": False,
+        "displaylogo": False,
         "responsive": True,
+        "scrollZoom": False,
     }
 
     # --------------------------------------------------
@@ -342,7 +341,7 @@ def create_app():
                 # TOP RIGHT: SCATTERPLOT
                 html.Div([
 
-                    html.H3("Capacity vs Generation"),
+                    html.H3("Capacity vs Mean Annual Generation"),
 
                     dcc.Graph(
                         id="scatterplot",
@@ -354,14 +353,18 @@ def create_app():
 
                 ], className="dashboard-panel"),
 
-                # BOTTOM LEFT: PLACEHOLDER
+                # BOTTOM LEFT: CAPACITY BOXPLOTS
+
                 html.Div([
 
-                    html.H3("Visualization 3"),
+                    html.H3("Installed Capacity by Fuel Type"),
 
-                    html.Div(
-                        "Visualization coming soon",
-                        className="placeholder",
+                    dcc.Graph(
+                        id="capacity-boxplot",
+                        figure=capacity_boxplot_figure,
+                        className="dashboard-graph",
+                        responsive=True,
+                        config=fuel_chart_config,
                     ),
 
                 ], className="dashboard-panel"),
@@ -372,11 +375,11 @@ def create_app():
                     html.H3("Fuel Type Distribution"),
 
                     dcc.Graph(
-                        id="fuel-pie",
-                        figure=fuel_pie_figure,
+                        id="fuel-bar",
+                        figure=fuel_bar_figure,
                         className="dashboard-graph",
                         responsive=True,
-                        config=pie_config,
+                        config=fuel_chart_config,
                     ),
 
                 ], className="dashboard-panel"),
@@ -472,13 +475,20 @@ def create_app():
                         "Top right: Installed capacity versus generation."
                     ),
                     html.Li(
-                        "Bottom right: Interactive fuel distribution."
+                        "Bottom right: Interactive fuel type distribution."
                     ),
                     html.Li(
-                        "Click a pie slice to filter the world map."
+                        "Click a fuel bar to filter the world map. "
+                        "Click it again to remove the fuel filter."
                     ),
                     html.Li(
-                        "Selections persist when switching views."
+                        "Bottom left: Installed capacity distributions "
+                        "for different fuel types."
+                    ),
+
+                    html.Li(
+                        "Select a fuel bar or boxplot to filter the "
+                        "world map and highlight the selected fuel."
                     ),
                 ]),
 
@@ -545,25 +555,102 @@ def create_app():
         raise PreventUpdate
 
     # --------------------------------------------------
-    # CALLBACK: SELECT FUEL FROM PIE CHART
+    # CALLBACK: SELECT FUEL FROM DASHBOARD
     # --------------------------------------------------
 
     @app.callback(
         Output("selected-fuel", "data"),
-        Input("fuel-pie", "clickData"),
+        Input("fuel-bar", "clickData"),
+        Input("capacity-boxplot", "clickData"),
+        Input("scatterplot", "clickData"),
         Input("clear-selection", "n_clicks"),
         State("selected-fuel", "data"),
         prevent_initial_call=True,
     )
-    def select_fuel(click_data, clear_clicks, current_fuel):
+    def select_fuel(
+        bar_click,
+        boxplot_click,
+        scatter_click,
+        clear_clicks,
+        current_fuel,
+    ):
 
-        if ctx.triggered_id == "clear-selection":
+        triggered = ctx.triggered_id
+
+        # --------------------------------------------------
+        # CLEAR SELECTION
+        # --------------------------------------------------
+
+        if triggered == "clear-selection":
             return None
 
-        if not click_data:
+        # --------------------------------------------------
+        # BAR CHART SELECTION
+        # --------------------------------------------------
+
+        if triggered == "fuel-bar":
+
+            if not bar_click:
+                raise PreventUpdate
+
+            points = bar_click.get("points", [])
+
+            if not points:
+                raise PreventUpdate
+
+            clicked_fuel = points[0].get("y")
+
+        # --------------------------------------------------
+        # BOXPLOT SELECTION
+        # --------------------------------------------------
+
+        elif triggered == "capacity-boxplot":
+
+            if not boxplot_click:
+                raise PreventUpdate
+
+            points = boxplot_click.get("points", [])
+
+            if not points:
+                raise PreventUpdate
+
+            clicked_fuel = points[0].get("y")
+
+        # --------------------------------------------------
+        # SCATTERPLOT SELECTION
+        # --------------------------------------------------
+
+        elif triggered == "scatterplot":
+
+            if not scatter_click:
+                raise PreventUpdate
+
+            points = scatter_click.get("points", [])
+
+            if not points:
+                raise PreventUpdate
+
+            customdata = points[0].get("customdata")
+
+            # Ignore capacity factor reference lines
+
+            if not customdata or len(customdata) < 3:
+                raise PreventUpdate
+
+            clicked_fuel = customdata[2]
+
+        else:
+
             raise PreventUpdate
 
-        clicked_fuel = click_data["points"][0]["label"]
+        # --------------------------------------------------
+        # VALIDATE SELECTION
+        # --------------------------------------------------
+
+        if not clicked_fuel:
+            raise PreventUpdate
+
+        # Clicking the same fuel again removes the filter
 
         if clicked_fuel == current_fuel:
             return None
@@ -644,23 +731,89 @@ def create_app():
         return {"display": "none"}
 
     # --------------------------------------------------
-    # CALLBACK: UPDATE PIE CHART
+    # CALLBACK: UPDATE FUEL BAR CHART
     # --------------------------------------------------
 
     @app.callback(
-        Output("fuel-pie", "figure"),
+        Output("fuel-bar", "figure"),
         Input("selected-countries", "data"),
+        Input("selected-fuel", "data"),
     )
-    def update_fuel_pie(selected_countries):
+    def update_fuel_bar(
+        selected_countries,
+        selected_fuel,
+    ):
 
         filtered_data = data
 
+        # Filter by countries selected on either map
         if selected_countries:
+
             filtered_data = data[
                 data["country"].isin(selected_countries)
             ]
 
-        return create_fuel_pie(filtered_data)
+        return create_fuel_bar(
+            filtered_data,
+            selected_fuel=selected_fuel,
+        )
+
+    # --------------------------------------------------
+    # CALLBACK: UPDATE CAPACITY BOXPLOT
+    # --------------------------------------------------
+
+    @app.callback(
+        Output("capacity-boxplot", "figure"),
+        Input("selected-countries", "data"),
+        Input("selected-fuel", "data"),
+    )
+    def update_capacity_boxplot(
+        selected_countries,
+        selected_fuel,
+    ):
+
+        filtered_data = data
+
+        # Filter by selected countries
+        if selected_countries:
+
+            filtered_data = data[
+                data["country"].isin(selected_countries)
+            ]
+
+        return create_capacity_boxplot(
+            filtered_data,
+            selected_fuel=selected_fuel,
+        )
+
+    # --------------------------------------------------
+    # CALLBACK: UPDATE SCATTERPLOT
+    # --------------------------------------------------
+
+    @app.callback(
+        Output("scatterplot", "figure"),
+        Input("selected-countries", "data"),
+        Input("selected-fuel", "data"),
+    )
+    def update_scatterplot(
+        selected_countries,
+        selected_fuel,
+    ):
+
+        filtered_data = data
+
+        # Filter by selected countries
+
+        if selected_countries:
+
+            filtered_data = data[
+                data["country"].isin(selected_countries)
+            ]
+
+        return create_scatterplot(
+            filtered_data,
+            selected_fuel=selected_fuel,
+        )
 
     # --------------------------------------------------
     # CALLBACK: FILTER FULLSCREEN MAP

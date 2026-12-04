@@ -131,18 +131,22 @@ body {
     flex-shrink: 0;
 }
 
-/* Shared button styling */
+/* ==========================================
+   SHARED BUTTON STYLING
+========================================== */
 
-.clear-selection-button,
-.details-button,
-.info-button {
+.header-actions button {
     position: relative;
 
     height: 42px;
+    flex-shrink: 0;
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
+    appearance: none;
+    -webkit-appearance: none;
 
     background: #1e293b;
     color: #ffffff;
@@ -150,11 +154,11 @@ body {
     border: 1px solid #475569;
     border-radius: 8px;
 
+    font-family: Arial, sans-serif;
     font-size: 13px;
     font-weight: 600;
 
     white-space: nowrap;
-
     cursor: pointer;
 
     transition:
@@ -162,31 +166,33 @@ body {
         border-color 0.2s ease;
 }
 
-/* Clear selection */
 
-.clear-selection-button {
+/* Clear Selection */
+
+#clear-selection {
     padding: 0 18px;
+    background: #1e293b;
+}
 
+#clear-selection:hover {
     background: #334155;
 }
 
-.clear-selection-button:hover {
-    background: #475569;
-}
 
 /* Details / Back to Map */
 
-.details-button {
+#details-button {
     padding: 0 22px;
 }
 
-.details-button:hover {
+#details-button:hover {
     background: #334155;
 }
 
+
 /* Information button */
 
-.info-button {
+#info-button {
     width: 42px;
     min-width: 42px;
 
@@ -195,7 +201,7 @@ body {
     font-size: 19px;
 }
 
-.info-button:hover {
+#info-button:hover {
     background: #334155;
 }
 
@@ -395,15 +401,15 @@ body {
 /* Scatterplot toolbar */
 
 .dashboard-panel:not(.map-panel) .modebar-container {
-    top: 60px !important;
+    top: 10px !important;
     right: 8px !important;
 }
 
 /* Fullscreen map toolbar */
 
 .fullscreen-map .modebar-container {
-    top: 4px !important;
-    right: 4px !important;
+    top: 74px !important;
+    right: 24px !important;
 }
 
 
